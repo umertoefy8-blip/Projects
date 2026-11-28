@@ -2,6 +2,7 @@ name: Stills
 
 on:
   push:
+    branches: [master]
     paths:
       - "reel-to-recipe/**"
       - ".github/workflows/stills.yml"
