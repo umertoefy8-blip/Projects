@@ -1,0 +1,120 @@
+# XcodeGen spec. Generate the project with:  brew install xcodegen && xcodegen generate
+# Before running on a device, set DEVELOPMENT_TEAM and STILLS_BUNDLE_ID below (the App Group
+# identifier is derived from the bundle ID and must be enabled for your team).
+name: Stills
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+settings:
+  base:
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""
+    STILLS_BUNDLE_ID: com.example.stills
+    STILLS_APP_GROUP: group.com.example.stills
+    SWIFT_VERSION: "5.0"
+    SWIFT_STRICT_CONCURRENCY: minimal
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    TARGETED_DEVICE_FAMILY: "1"
+packages:
+  StillsKit:
+    path: Packages/StillsKit
+targets:
+  Stills:
+    type: application
+    platform: iOS
+    sources:
+      - path: App/Stills
+    dependencies:
+      - package: StillsKit
+        product: StillsCore
+      - package: StillsKit
+        product: StillsMedia
+      - package: StillsKit
+        product: StillsAI
+      - package: StillsKit
+        product: StillsData
+      - package: StillsKit
+        product: StillsImport
+      - package: StillsKit
+        product: StillsUI
+      - target: StillsShare
+    info:
+      path: App/Stills/Info.plist
+      properties:
+        CFBundleDisplayName: Stills
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSPhotoLibraryUsageDescription: Stills reads the cooking video you choose so it can write the recipe and pick a photo for each step.
+        NSSpeechRecognitionUsageDescription: Stills listens to the video's audio on this iPhone to find ingredients and steps.
+        BGTaskSchedulerPermittedIdentifiers:
+          - $(PRODUCT_BUNDLE_IDENTIFIER).import
+        UIBackgroundModes: [processing]
+        CFBundleURLTypes:
+          - CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER)
+            CFBundleURLSchemes: [stills]
+        StillsAppGroupIdentifier: $(STILLS_APP_GROUP)
+        StillsBackendURL: ""
+    entitlements:
+      path: App/Stills/Stills.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - $(STILLS_APP_GROUP)
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(STILLS_BUNDLE_ID)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  StillsShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: App/StillsShare
+    dependencies:
+      - package: StillsKit
+        product: StillsCore
+    info:
+      path: App/StillsShare/Info.plist
+      properties:
+        CFBundleDisplayName: Save to Stills
+        StillsAppGroupIdentifier: $(STILLS_APP_GROUP)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsMovieWithMaxCount: 1
+    entitlements:
+      path: App/StillsShare/StillsShare.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - $(STILLS_APP_GROUP)
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(STILLS_BUNDLE_ID).share
+  StillsUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: App/StillsUITests
+    dependencies:
+      - target: Stills
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(STILLS_BUNDLE_ID).uitests
+schemes:
+  Stills:
+    build:
+      targets:
+        Stills: all
+        StillsUITests: [test]
+    test:
+      targets:
+        - StillsUITests
+    run:
+      config: Debug
