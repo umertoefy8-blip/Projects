@@ -1,0 +1,16 @@
+{
+  "model": "claude-test",
+  "recipe": {
+    "title": "Chili oil noodles",
+    "servings": 2,
+    "ingredients": [
+      {"name": "wheat noodles", "quantity": 200, "unit": "g", "source": "caption", "confidence": 0.95},
+      {"name": "chili flakes", "quantity_text": "a big spoonful", "unit": "tbsp", "source": "inferred", "confidence": 0.4}
+    ],
+    "steps": [
+      {"text": "Boil the noodles.", "start_time": 4, "end_time": 11, "timer_seconds": 240, "ingredient_indices": [0]},
+      {"text": "Pour hot oil over the chili.", "start_time": 12, "end_time": 20, "ingredient_indices": [1]}
+    ],
+    "tags": ["noodles"]
+  }
+}
