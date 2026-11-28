@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build the Stills app and run its UI tests on an iOS Simulator (used by CI; also works locally).
-# Usage: scripts/ci-ios.sh [build|test]
+# Usage: scripts/ci-ios.sh [package|build|test]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 MODE="${1:-test}"
@@ -26,6 +26,14 @@ if [[ -d /Applications ]] && [[ -z "${DEVELOPER_DIR:-}" ]]; then
   export DEVELOPER_DIR="$best/Contents/Developer"
 fi
 echo "Using $(xcodebuild -version | tr '\n' ' ')"
+
+if [[ "$MODE" == "package" ]]; then
+  # Compile every StillsKit module (including the Apple-only ones) for the iOS Simulator.
+  (cd Packages/StillsKit && xcodebuild -scheme StillsKit-Package -destination "generic/platform=iOS Simulator" \
+     -derivedDataPath ../../DerivedData-pkg build) | tee package.log | grep -E "error:|BUILD" || true
+  grep -q "BUILD SUCCEEDED" package.log
+  exit 0
+fi
 
 command -v xcodegen >/dev/null || brew install xcodegen
 xcodegen generate --spec project.yml

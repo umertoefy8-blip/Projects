@@ -49,7 +49,9 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: Build
+      - name: Build StillsKit for iOS
+        run: reel-to-recipe/scripts/ci-ios.sh package
+      - name: Build app
         run: reel-to-recipe/scripts/ci-ios.sh build
       - name: UI tests
         run: reel-to-recipe/scripts/ci-ios.sh test
@@ -59,5 +61,6 @@ jobs:
         with:
           name: xcodebuild-logs
           path: |
+            reel-to-recipe/package.log
             reel-to-recipe/build.log
             reel-to-recipe/test.log
