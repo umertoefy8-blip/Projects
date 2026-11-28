@@ -424,14 +424,20 @@ public final class ImportCoordinator: ImportControlling {
 
     func kick() {
         guard runner == nil, !suspended, !queue.isEmpty else { return }
-        runner = Task { [weak self] in await self?.drain() }
+        runner = Task { [weak self] in
+            guard let self else { return }
+            await self.drain()
+        }
     }
 
     private func drain() async {
         while !suspended, !queue.isEmpty {
             let id = queue.removeFirst()
             currentJobID = id
-            let task = Task { [weak self] in await self?.run(jobID: id) }
+            let task = Task { [weak self] in
+                guard let self else { return }
+                await self.run(jobID: id)
+            }
             currentTask = task
             await task.value
             currentTask = nil
