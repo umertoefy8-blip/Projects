@@ -2,7 +2,7 @@
 
 An iOS app that turns a TikTok, Instagram Reel or YouTube Short into a saved recipe. Each step gets a photo taken from the video, linked back to its moment in the clip.
 
-**Status:** design proposal, awaiting review. No app code has been written yet.
+**Status:** v1 implemented in this folder (see README.md). Device testing, backend deployment and signing are still to do.
 
 **Visual design:** the clickable design canvas (9 artboards: 8 screens plus the architecture diagram) is at
 https://claude.ai/artifact/8sWcNvnRk83ZmrqdSX1vHY. It is private to the owner.
