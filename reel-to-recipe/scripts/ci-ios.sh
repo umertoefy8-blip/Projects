@@ -8,13 +8,14 @@ MODE="${1:-test}"
 # Pick the newest installed Xcode 26 or later (CI runners ship several).
 if [[ -d /Applications ]] && [[ -z "${DEVELOPER_DIR:-}" ]]; then
   best=""
-  best_major=0
+  best_ver="0"
   for app in /Applications/Xcode*.app; do
     [[ -d "$app" ]] || continue
     ver=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Contents/Info.plist" 2>/dev/null || echo 0)
-    major=${ver%%.*}
-    if (( major >= 26 )) && [[ "$(printf '%s\n%s\n' "$best_ver" "$ver" | sort -V | tail -1)" == "$ver" || -z "$best" ]]; then
-      best="$app"; best_ver="$ver"; best_major=$major
+    (( ${ver%%.*} >= 26 )) || continue
+    if [[ "$(printf '%s\n%s\n' "$best_ver" "$ver" | sort -V | tail -1)" == "$ver" ]]; then
+      best="$app"
+      best_ver="$ver"
     fi
   done
   if [[ -z "$best" ]]; then
