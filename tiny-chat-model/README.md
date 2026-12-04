@@ -38,7 +38,31 @@ and retrain.
 
 ## Results
 
-RESULTS_PLACEHOLDER
+Training: 3,000 steps with batch size 32 on 4 CPU cores, about 25 minutes. The
+training set has 7,953 examples. Final held-out loss is 0.043, with training loss
+under 0.001.
+
+Evaluation uses 546 questions whose **phrasings never appear in training** (`python -m projectbot.evaluate`).
+
+| Metric | Score |
+|---|---|
+| Exact match (word-for-word correct answer) | **81.3%** |
+| Key-fact match (right project and right category) | **95.4%** |
+| Exact match on training phrasings (300 sampled) | 99.7% |
+
+It handles off-topic questions ("What's the weather in Paris?", "What is the capital of
+Germany?") by saying it only knows the project list. It also copes with typos
+("mortgage calcualtor").
+
+Most remaining errors come from unseen ways of asking for a category, such as "What
+group is X part of?". The model gives the full project description instead of the
+one-line category answer. The description still names the correct category. A few
+unseen phrasings get an unrelated project, for example "What are you able to do?" and
+"Any good Security project to start with?".
+
+The first version used fewer phrasings and fewer off-topic examples. It scored 77.6%
+exact, and it answered off-topic questions with a random project. Broadening the
+training phrasings fixed most of that.
 
 ## Limitations
 
