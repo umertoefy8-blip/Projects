@@ -58,13 +58,19 @@ DESCRIBE_EVAL = ["Could you explain {t} to me?", "I'd like to know about {t}.", 
 CATEGORY_TRAIN = [
     "Which category is {t} in?", "What category does {t} belong to?", "{t} is under which section?",
     "Where is {t} listed?", "category of {t}?", "In what section can I find {t}?",
+    "What kind of project is {t}?", "Which area is {t} in?", "What type of project is {t}?",
+    "{t} belongs to which part of the list?", "Which category has {t}?", "What topic is {t} under?",
 ]
 CATEGORY_EVAL = ["Which section has {t}?", "What group is {t} part of?"]
 
 LIST_TRAIN = [
     "List the {c} projects.", "What projects are in {c}?", "Show me {c} projects.",
     "Which projects are under {c}?", "{c} projects?", "Give me all {c} projects.",
+    "What is in the {c} category?", "What projects does {c} have?", "{c} list please",
 ]
+SUGGEST_TRAIN = ["Suggest a {c} project.", "Recommend something for {c}.", "Give me a {c} idea.",
+                 "I want to practice {c}. What should I build?", "Pick a {c} project for me."]
+SUGGEST_EVAL = ["Any good {c} project to start with?"]
 LIST_EVAL = ["What can I build in the {c} category?", "Name the projects in {c}."]
 
 CATS_TRAIN = ["What categories are there?", "List the categories.", "What sections does the list have?",
@@ -82,11 +88,17 @@ SMALLTALK_TRAIN = {
     "thanks": (["Thanks", "thank you", "Thanks a lot!", "cheers"], "You're welcome! Happy building."),
     "bye": (["Bye", "goodbye", "see you", "quit"], "Goodbye! Good luck with your project."),
     "unknown": (["What's the weather today?", "Who won the football match?", "Tell me a joke",
-                 "What is the capital of France?", "How do I cook pasta?", "What's the stock price of Apple?"],
+                 "What is the capital of France?", "How do I cook pasta?", "What's the stock price of Apple?",
+                 "What's the weather in London?", "Who is the president?", "How old are you?",
+                 "What is love?", "Translate hello to Spanish", "What is 2 plus 2?", "Write me a poem",
+                 "Where is the nearest pharmacy?", "Is it going to rain tomorrow?", "What is the meaning of life?",
+                 "Recommend a movie", "How tall is Mount Everest?", "What's your favorite color?",
+                 "Book me a flight to Rome", "Who wrote Hamlet?", "What is the capital of Japan?"],
                 "Sorry, I only know about the Mega Project List. Try asking about a project or a category."),
 }
 SMALLTALK_EVAL = {"greet": ["Hey there"], "help": ["What are you able to do?"],
-                  "thanks": ["Many thanks"], "unknown": ["What time is it in Tokyo?"]}
+                  "thanks": ["Many thanks"],
+                  "unknown": ["What time is it in Tokyo?", "What's the weather in Paris?", "Who painted the Mona Lisa?"]}
 
 
 def describe_answer(p: Project) -> str:
@@ -99,6 +111,11 @@ def category_answer(p: Project) -> str:
 
 def list_answer(cat: str, projects: list[Project]) -> str:
     return f"{cat} projects: " + "; ".join(p.title for p in projects if p.category == cat) + "."
+
+
+def suggest_answer(cat: str, projects: list[Project]) -> str:
+    p = next(p for p in projects if p.category == cat)
+    return f"Try {p.title}: {p.description}"
 
 
 def categories(projects: list[Project]) -> list[str]:
@@ -134,6 +151,9 @@ def build_examples(projects: list[Project], split: str = "train", seed: int = 0,
         for tpl in (LIST_TRAIN if train else LIST_EVAL):
             for _ in range(reps * 2):
                 out.append((tpl.format(c=_vary(c, rng) if train else c), list_answer(c, projects)))
+        for tpl in (SUGGEST_TRAIN if train else SUGGEST_EVAL):
+            for _ in range(reps):
+                out.append((tpl.format(c=_vary(c, rng) if train else c), suggest_answer(c, projects)))
     for q in (CATS_TRAIN if train else CATS_EVAL):
         for _ in range(reps * 3):
             out.append((q, "Categories: " + ", ".join(cats) + "."))

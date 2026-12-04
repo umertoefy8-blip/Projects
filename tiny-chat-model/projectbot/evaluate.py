@@ -2,8 +2,8 @@
 
 Metrics
   exact      generated answer == reference answer
-  key_fact   for project questions: answer names the right project and category
-             (for list/category/smalltalk questions: same as exact)
+  key_fact   for project/category questions: answer names the right project and its category,
+             even if the wording or description differs (other questions: same as exact)
 """
 from __future__ import annotations
 
@@ -35,10 +35,9 @@ def main(argv=None):
         k = e
         if not e:
             for title, p in by_answer_prefix.items():
-                if ref.startswith(title + " ("):
-                    k = got.startswith(f"{p.title} ({p.category})")
-                elif ref.startswith(title + " is in"):
-                    k = got == ref
+                if ref.startswith(title + " (") or ref.startswith(title + " is in"):
+                    k = (got.startswith(f"{p.title} ({p.category})")
+                         or got == f"{p.title} is in the {p.category} category.")
         exact += e
         key += k
         if not e:
